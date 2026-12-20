@@ -25,6 +25,37 @@
       --heart-soft: #d95d6e;
     }
 
+    /* Botón flotante para pausar/reanudar la música */
+    #music-toggle {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 1500;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid rgba(198, 161, 104, 0.5);
+      background: rgba(255, 253, 248, 0.9);
+      backdrop-filter: blur(8px);
+      color: var(--blue-lily-dark);
+      font-size: 1.3rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(44, 76, 124, 0.18);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #music-toggle.visible {
+      display: flex;
+    }
+
+    #music-toggle:hover {
+      transform: scale(1.08);
+      box-shadow: 0 10px 25px rgba(44, 76, 124, 0.28);
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -579,7 +610,12 @@
     </p>
     <button class="btn-close-finale" id="close-finale-btn">Volver a la carta</button>
   </div>
+<!-- MÚSICA DE FONDO: guarda la canción "Mi Chica Ideal" como musica.mp3 en la misma carpeta -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
 
+  <button id="music-toggle" title="Pausar o reproducir música">🔊</button>
   <!-- ===================== JAVASCRIPT ===================== -->
   <script>
     // Generador SVG de Lirios Azules y Blancos
@@ -706,6 +742,56 @@
       heartFinale.classList.remove('active');
       clearInterval(petalInterval);
     });
+    // ===================== CONTROL DE MÚSICA DE FONDO =====================
+    const bgMusic = document.getElementById('bg-music');
+    const musicToggle = document.getElementById('music-toggle');
+
+    function fadeInMusic(audio, targetVolume = 0.45, duration = 2000) {
+      audio.volume = 0;
+      audio.play().catch(() => {});
+      const steps = 20;
+      const stepTime = duration / steps;
+      const volumeStep = targetVolume / steps;
+
+      const fade = setInterval(() => {
+        if (audio.volume + volumeStep < targetVolume) {
+          audio.volume += volumeStep;
+        } else {
+          audio.volume = targetVolume;
+          clearInterval(fade);
+        }
+      }, stepTime);
+    }
+
+    // Iniciar la canción al tocar "Abrir mi sorpresa"
+    enterBtn.addEventListener('click', () => {
+      musicToggle.classList.add('visible');
+      fadeInMusic(bgMusic, 0.45, 2200);
+    });
+
+    // Botón flotante para pausar/reanudar
+    musicToggle.addEventListener('click', () => {
+      if (bgMusic.paused) {
+        bgMusic.play();
+        musicToggle.textContent = '🔊';
+      } else {
+        bgMusic.pause();
+        musicToggle.textContent = '🔇';
+      }
+    });
+
+    // Opcional: bajar un poco la música cuando ella le dé Play a su video
+    if (herVideo) {
+      herVideo.addEventListener('play', () => {
+        if (!bgMusic.paused) bgMusic.volume = 0.1;
+      });
+      herVideo.addEventListener('pause', () => {
+        if (!bgMusic.paused) bgMusic.volume = 0.45;
+      });
+      herVideo.addEventListener('ended', () => {
+        if (!bgMusic.paused) bgMusic.volume = 0.45;
+      });
+    }
   </script>
 </body>
 </html>
